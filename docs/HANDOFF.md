@@ -55,3 +55,11 @@ node C:\projects\webApp\webapp-kit\tools\concurrency-gate.mjs release-slot <slot
 ## 已知限制與下一步
 - 本試算採標準澳洲居民單身門檻與全額應稅銷售假設，未細分 GST-free 出口、僅部分可抵扣之混合用途支出或 HECS/HELP 學貸償還；正式申報前應以 ATO Online Services 或註冊 BAS/Tax Agent 為準。
 - 下一步：由「GH 發布員」單線建倉、推送、啟用 Pages、驗收正式站並投遞 `directory-queue`（帶 `data-region="AU"` 與 `Beta`）；日後轉正式版前再補齊 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T19:31:55.915Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/au-abn-bas（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/au-abn-bas/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs au-abn-bas --sync --queue` 投遞至 `webApps` 待合批收錄。
