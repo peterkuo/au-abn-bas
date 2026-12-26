@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="AU ABN GST &amp; BAS Prep — Australia sole trader $75k GST registration threshold tracker, 1/11 GST extractor, and quarterly BAS net GST &amp; PAYG reserve estimator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AU ABN GST &amp; BAS Prep">
+  <meta property="og:description" content="Check Australia's $75k GST threshold, extract 1/11 GST, and estimate quarterly BAS net GST &amp; PAYG tax reserve offline.">
+  <title>AU ABN GST &amp; BAS Prep</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main data-region="AU">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">AU ABN GST &amp; BAS Prep</strong>
+          <span class="region-badge" data-text="regionBadge">AU Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; ATO Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="heroLabelPayable">Quarterly ATO &amp; Tax Set-Aside</span>
+        <span id="statusPill" class="status-pill" data-status="over">GST threshold $75k+</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalReserveValue" dir="ltr">$0</output>
+        <span id="reserveSub" class="sub-metric"></span>
+      </div>
+      <div class="threshold-box">
+        <div class="threshold-head">
+          <span class="muted" data-text="thresholdLabel">Annualised GST turnover vs $75,000</span>
+          <strong id="thresholdText" class="num" dir="ltr">$0 / $75,000</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="thresholdFill" class="progress-fill"></div>
+        </div>
+        <div class="threshold-foot">
+          <small id="thresholdPctText" class="muted num"></small>
+        </div>
+      </div>
+      <div class="quarter-row">
+        <span class="shift-label" data-text="quarterLabel">BAS Quarter</span>
+        <div class="pill-row" role="group" aria-label="BAS Quarter">
+          <button type="button" class="pill-sm" data-quarter="Q1">Q1</button>
+          <button type="button" class="pill-sm" data-quarter="Q2">Q2</button>
+          <button type="button" class="pill-sm" data-quarter="Q3">Q3</button>
+          <button type="button" class="pill-sm" data-quarter="Q4">Q4</button>
+        </div>
+        <small id="quarterDue" class="muted num"></small>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="gstStatusLabel">GST registration status</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-gst="reg" data-text="gstRegBtn">Registered for GST (1/11 BAS)</button>
+          <button type="button" class="mode-btn" data-gst="unreg" data-text="gstUnregBtn">Not Registered (&lt; $75k check)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label id="qSalesLabel" for="qSales" class="label" data-text="salesLabelReg">Quarterly sales (inc. GST · G1)</label>
+          <div class="stepper">
+            <button id="qSalesDown" type="button" aria-label="-500">−500</button>
+            <input id="qSales" type="number" inputmode="numeric" min="0" max="2000000" step="100" value="27500">
+            <button id="qSalesUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="qSalesRange" type="range" min="0" max="80000" step="500" value="27500" aria-label="Quarterly sales slider">
+          <small id="qSalesSub" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label id="qExpLabel" for="qExp" class="label" data-text="expLabelReg">Quarterly expenses w/ GST</label>
+          <div class="stepper">
+            <button id="qExpDown" type="button" aria-label="-200">−200</button>
+            <input id="qExp" type="number" inputmode="numeric" min="0" max="2000000" step="50" value="5500">
+            <button id="qExpUp" type="button" aria-label="+200">+200</button>
+          </div>
+          <input id="qExpRange" type="range" min="0" max="40000" step="200" value="5500" aria-label="Quarterly expenses slider">
+          <small id="qExpSub" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="paygLabel">PAYG instalment / tax reserve</span>
+        <div class="payg-bar">
+          <div class="payg-pills" role="group" aria-label="PAYG rate presets">
+            <button type="button" class="pill-sm" data-payg="auto" data-text="paygAuto">Auto (FY25–26)</button>
+            <button type="button" class="pill-sm" data-payg="10">10%</button>
+            <button type="button" class="pill-sm" data-payg="15">15%</button>
+            <button type="button" class="pill-sm" data-payg="20">20%</button>
+            <button type="button" class="pill-sm" data-payg="25">25%</button>
+          </div>
+          <div class="stepper stepper-compact">
+            <button id="paygDown" type="button" aria-label="-1%">−1%</button>
+            <input id="paygRateInput" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="15" aria-label="Custom PAYG rate percentage">
+            <button id="paygUp" type="button" aria-label="+1%">+1%</button>
+          </div>
+        </div>
+        <small id="paygSub" class="muted num"></small>
+      </div>
+    </section>
+
+    <section class="card summary-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="basTitle">Quarterly BAS &amp; Cash Split</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-keep"></i><span data-text="legendKeep">Net keep</span></span>
+          <span class="leg-item"><i class="swatch swatch-exp"></i><span data-text="legendExpenses">Expenses</span></span>
+          <span class="leg-item"><i class="swatch swatch-gst"></i><span data-text="legendGst">Net GST</span></span>
+          <span class="leg-item"><i class="swatch swatch-payg"></i><span data-text="legendPayg">PAYG reserve</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="basSvg" viewBox="0 0 640 62" role="img" aria-label="Quarterly cash split bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="box1A">1A · GST on sales</span>
+          <strong id="box1A" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="box1B">1B · GST credits</span>
+          <strong id="box1B" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="boxNetGst">Net GST (1A − 1B)</span>
+          <strong id="boxNetGst" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="boxNetKeep">After-tax keep</span>
+          <strong id="boxNetKeep" class="num accent-text" dir="ltr">$0</strong>
+        </div>
+      </div>
+
+      <div class="invoice-box">
+        <div class="invoice-head">
+          <label for="invoiceAmt" class="label" data-text="invoiceTitle">Quick 1/11 GST Extractor</label>
+          <div class="pill-row" role="group" aria-label="GST extraction direction">
+            <button type="button" class="pill-sm" data-inv-mode="inc" data-text="invoiceInc">Inc. GST → 1/11</button>
+            <button type="button" class="pill-sm" data-inv-mode="ex" data-text="invoiceEx">Ex. GST → +10%</button>
+          </div>
+        </div>
+        <div class="invoice-row">
+          <input id="invoiceAmt" type="number" inputmode="decimal" min="0" max="10000000" step="10" value="1100" aria-label="Invoice or quote amount">
+          <output id="invoiceResult" class="num" dir="ltr"></output>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy BAS summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; ATO Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2025–2026 ATO Constants &amp; Formulas</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="au-abn-bas.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-abn-bas&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
