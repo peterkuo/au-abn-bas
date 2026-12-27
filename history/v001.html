@@ -1,0 +1,1720 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="AU ABN GST &amp; BAS Prep — Australia sole trader $75k GST registration threshold tracker, 1/11 GST extractor, and quarterly BAS net GST &amp; PAYG reserve estimator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AU ABN GST &amp; BAS Prep">
+  <meta property="og:description" content="Check Australia's $75k GST threshold, extract 1/11 GST, and estimate quarterly BAS net GST &amp; PAYG tax reserve offline.">
+  <title>AU ABN GST &amp; BAS Prep</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #1f2b24;
+  --muted: #56635b;
+  --accent: #1d5b49;
+  --accent-soft: #e3efe9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --payg: #4b6a78;
+  --gold: #d9a441;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="near"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#totalReserveValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.threshold-box {
+  display: grid;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.threshold-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.progress-fill[data-status="near"] { background: var(--warn) }
+.progress-fill[data-status="over"] { background: var(--danger) }
+
+.threshold-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quarter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.shift-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.83rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.payg-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.payg-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.stepper-compact {
+  flex: 0 1 11.5rem;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-keep { background: var(--accent) }
+.swatch-exp { background: #c7c3b4 }
+.swatch-gst { background: var(--gold) }
+.swatch-payg { background: var(--payg) }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#basSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.invoice-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.invoice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.invoice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#invoiceAmt {
+  width: min(100%, 10rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+#invoiceResult {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .stepper-compact { flex: 1 1 100% }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); overflow-wrap: anywhere; font-weight: 600 }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main data-region="AU">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">AU ABN GST &amp; BAS Prep</strong>
+          <span class="region-badge" data-text="regionBadge">AU Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; ATO Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="heroLabelPayable">Quarterly ATO &amp; Tax Set-Aside</span>
+        <span id="statusPill" class="status-pill" data-status="over">GST threshold $75k+</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalReserveValue" dir="ltr">$0</output>
+        <span id="reserveSub" class="sub-metric"></span>
+      </div>
+      <div class="threshold-box">
+        <div class="threshold-head">
+          <span class="muted" data-text="thresholdLabel">Annualised GST turnover vs $75,000</span>
+          <strong id="thresholdText" class="num" dir="ltr">$0 / $75,000</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="thresholdFill" class="progress-fill"></div>
+        </div>
+        <div class="threshold-foot">
+          <small id="thresholdPctText" class="muted num"></small>
+        </div>
+      </div>
+      <div class="quarter-row">
+        <span class="shift-label" data-text="quarterLabel">BAS Quarter</span>
+        <div class="pill-row" role="group" aria-label="BAS Quarter">
+          <button type="button" class="pill-sm" data-quarter="Q1">Q1</button>
+          <button type="button" class="pill-sm" data-quarter="Q2">Q2</button>
+          <button type="button" class="pill-sm" data-quarter="Q3">Q3</button>
+          <button type="button" class="pill-sm" data-quarter="Q4">Q4</button>
+        </div>
+        <small id="quarterDue" class="muted num"></small>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="gstStatusLabel">GST registration status</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-gst="reg" data-text="gstRegBtn">Registered for GST (1/11 BAS)</button>
+          <button type="button" class="mode-btn" data-gst="unreg" data-text="gstUnregBtn">Not Registered (&lt; $75k check)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label id="qSalesLabel" for="qSales" class="label" data-text="salesLabelReg">Quarterly sales (inc. GST · G1)</label>
+          <div class="stepper">
+            <button id="qSalesDown" type="button" aria-label="-500">−500</button>
+            <input id="qSales" type="number" inputmode="numeric" min="0" max="2000000" step="100" value="27500">
+            <button id="qSalesUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="qSalesRange" type="range" min="0" max="80000" step="500" value="27500" aria-label="Quarterly sales slider">
+          <small id="qSalesSub" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label id="qExpLabel" for="qExp" class="label" data-text="expLabelReg">Quarterly expenses w/ GST</label>
+          <div class="stepper">
+            <button id="qExpDown" type="button" aria-label="-200">−200</button>
+            <input id="qExp" type="number" inputmode="numeric" min="0" max="2000000" step="50" value="5500">
+            <button id="qExpUp" type="button" aria-label="+200">+200</button>
+          </div>
+          <input id="qExpRange" type="range" min="0" max="40000" step="200" value="5500" aria-label="Quarterly expenses slider">
+          <small id="qExpSub" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="paygLabel">PAYG instalment / tax reserve</span>
+        <div class="payg-bar">
+          <div class="payg-pills" role="group" aria-label="PAYG rate presets">
+            <button type="button" class="pill-sm" data-payg="auto" data-text="paygAuto">Auto (FY25–26)</button>
+            <button type="button" class="pill-sm" data-payg="10">10%</button>
+            <button type="button" class="pill-sm" data-payg="15">15%</button>
+            <button type="button" class="pill-sm" data-payg="20">20%</button>
+            <button type="button" class="pill-sm" data-payg="25">25%</button>
+          </div>
+          <div class="stepper stepper-compact">
+            <button id="paygDown" type="button" aria-label="-1%">−1%</button>
+            <input id="paygRateInput" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="15" aria-label="Custom PAYG rate percentage">
+            <button id="paygUp" type="button" aria-label="+1%">+1%</button>
+          </div>
+        </div>
+        <small id="paygSub" class="muted num"></small>
+      </div>
+    </section>
+
+    <section class="card summary-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="basTitle">Quarterly BAS &amp; Cash Split</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-keep"></i><span data-text="legendKeep">Net keep</span></span>
+          <span class="leg-item"><i class="swatch swatch-exp"></i><span data-text="legendExpenses">Expenses</span></span>
+          <span class="leg-item"><i class="swatch swatch-gst"></i><span data-text="legendGst">Net GST</span></span>
+          <span class="leg-item"><i class="swatch swatch-payg"></i><span data-text="legendPayg">PAYG reserve</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="basSvg" viewBox="0 0 640 62" role="img" aria-label="Quarterly cash split bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="box1A">1A · GST on sales</span>
+          <strong id="box1A" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="box1B">1B · GST credits</span>
+          <strong id="box1B" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="boxNetGst">Net GST (1A − 1B)</span>
+          <strong id="boxNetGst" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="boxNetKeep">After-tax keep</span>
+          <strong id="boxNetKeep" class="num accent-text" dir="ltr">$0</strong>
+        </div>
+      </div>
+
+      <div class="invoice-box">
+        <div class="invoice-head">
+          <label for="invoiceAmt" class="label" data-text="invoiceTitle">Quick 1/11 GST Extractor</label>
+          <div class="pill-row" role="group" aria-label="GST extraction direction">
+            <button type="button" class="pill-sm" data-inv-mode="inc" data-text="invoiceInc">Inc. GST → 1/11</button>
+            <button type="button" class="pill-sm" data-inv-mode="ex" data-text="invoiceEx">Ex. GST → +10%</button>
+          </div>
+        </div>
+        <div class="invoice-row">
+          <input id="invoiceAmt" type="number" inputmode="decimal" min="0" max="10000000" step="10" value="1100" aria-label="Invoice or quote amount">
+          <output id="invoiceResult" class="num" dir="ltr"></output>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy BAS summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; ATO Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2025–2026 ATO Constants &amp; Formulas</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-abn-bas&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Australia-specific app: UI supports English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "AU ABN GST & BAS Prep",
+    "regionBadge": "AU Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & ATO Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabelPayable": "Quarterly ATO & Tax Set-Aside",
+    "heroLabelRefund": "Estimated Net ATO Refund",
+    "heroSubGstPayg": "Net GST {gst} (1A−1B) · PAYG Reserve {payg}",
+    "heroSubNoGst": "Not GST-registered · PAYG Reserve {payg}",
+    "statusBelow": "Below $75k threshold",
+    "statusNear": "Approaching $75k",
+    "statusOver": "GST threshold $75k+",
+    "thresholdLabel": "Annualised GST turnover vs $75,000",
+    "thresholdHeadroom": "{amt} below $75k",
+    "thresholdOverBy": "{amt} over $75k",
+    "quarterLabel": "BAS Quarter",
+    "dueText": "Due {due}",
+    "gstStatusLabel": "GST registration status",
+    "gstRegBtn": "Registered for GST (1/11 BAS)",
+    "gstUnregBtn": "Not Registered (< $75k check)",
+    "salesLabelReg": "Quarterly sales (inc. GST · G1)",
+    "salesLabelUnreg": "Quarterly gross income (no GST)",
+    "salesSubReg": "Ex-GST (T1): {ex} · 1A GST (1/11): {gst}",
+    "salesSubUnreg": "No GST charged · Annualised: {ann}",
+    "expLabelReg": "Quarterly expenses w/ GST",
+    "expLabelUnreg": "Quarterly business expenses",
+    "expSubReg": "Ex-GST: {ex} · 1B Credit (1/11): {gst}",
+    "expSubUnreg": "Net profit before tax: {profit}",
+    "paygLabel": "PAYG instalment / tax reserve",
+    "paygAuto": "Auto (FY25–26)",
+    "paygCustomLabel": "Custom %",
+    "paygSubAuto": "FY25–26 Stage 3 + 2% Medicare (~{rate}% of sales) · {amt}/qtr",
+    "paygSubCustom": "{rate}% of ex-GST sales (ATO Label T1) · {amt}/qtr",
+    "invoiceTitle": "Quick 1/11 GST Extractor",
+    "invoiceInc": "Inc. GST → 1/11",
+    "invoiceEx": "Ex. GST → +10%",
+    "invoiceOutInc": "GST (1/11): {gst} · Ex-GST: {ex}",
+    "invoiceOutEx": "GST (+10%): {gst} · Inc-GST: {inc}",
+    "basTitle": "Quarterly BAS & Cash Split",
+    "legendKeep": "Net keep",
+    "legendExpenses": "Expenses",
+    "legendGst": "Net GST",
+    "legendPayg": "PAYG reserve",
+    "box1A": "1A · GST on sales",
+    "box1B": "1B · GST credits",
+    "boxNetGst": "Net GST (1A − 1B)",
+    "boxNetGstPay": "{amt} payable",
+    "boxNetGstRef": "{amt} refund",
+    "boxNetKeep": "After-tax keep",
+    "copySummary": "Copy BAS summary",
+    "reset": "Reset",
+    "copied": "BAS summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Australia ATO FY2025–2026 rules). Not official tax, BAS, or financial advice.",
+    "rulesHeading": "2025–2026 ATO Constants & Formulas",
+    "rulesBody": "1/11 GST rule: Australia's 10% GST equals 1/11 of a GST-inclusive amount (Label 1A on sales, Label 1B on eligible business purchases). Registration threshold: $75,000 annual GST turnover (ex-GST gross business income; $150,000 for non-profits; $0 mandatory for taxi/ride-sourcing). Auto PAYG estimates FY2025–26 Stage 3 resident tax brackets + LITO + 2% Medicare levy on annualised net profit.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Australian (AU) ABN sole traders. Calculations run 100% locally in your browser with zero data upload. Figures are estimates only—not registered BAS/tax agent, legal, or financial advice. Verify final lodgement boxes in ATO Online Services or with a registered agent.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "AU ABN GST & BAS Prep ({quarter} {period}, Due {due})\nStatus: {status}\nG1 Sales: {sales} | 1A GST: {b1a} | 1B Credits: {b1b}\nNet BAS GST: {netGst}\nPAYG Tax Reserve ({paygMode}): {payg}\nTotal Quarterly Set-Aside: {total}\nEst. Annualised Turnover: {annual} (vs $75,000 threshold)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Australia ABN GST & BAS Prep engine (ATO FY2025-2026 rules).
+// Monetary values are in AUD ($).
+const GST_THRESHOLD = 75000;
+const GST_NEAR_THRESHOLD = 60000;
+const GST_RATE = 0.1;
+
+const QUARTERS = Object.freeze({
+  Q1: Object.freeze({ id: 'Q1', label: 'Q1', period: 'Jul–Sep', due: '28 Oct' }),
+  Q2: Object.freeze({ id: 'Q2', label: 'Q2', period: 'Oct–Dec', due: '28 Feb' }),
+  Q3: Object.freeze({ id: 'Q3', label: 'Q3', period: 'Jan–Mar', due: '28 Apr' }),
+  Q4: Object.freeze({ id: 'Q4', label: 'Q4', period: 'Apr–Jun', due: '28 Jul' })
+});
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const gstRegistered = input.gstRegistered !== false;
+  const quarter = Object.hasOwn(QUARTERS, input.quarter) ? input.quarter : 'Q1';
+  const qSales = clampNumber(input.qSales, 0, 2000000, 27500);
+  const qExpenses = clampNumber(input.qExpenses, 0, 2000000, 5500);
+  const paygMode = input.paygMode === 'custom' ? 'custom' : 'auto';
+  const paygRate = clampNumber(input.paygRate, 0, 50, 15);
+  const invoiceAmount = clampNumber(input.invoiceAmount, 0, 10000000, 1100);
+  const invoiceMode = input.invoiceMode === 'ex' ? 'ex' : 'inc';
+  return {
+    gstRegistered,
+    quarter,
+    qSales,
+    qExpenses,
+    paygMode,
+    paygRate,
+    invoiceAmount,
+    invoiceMode
+  };
+}
+
+// Extract 1/11 GST from a GST-inclusive price, or add 10% to a GST-exclusive quote.
+function extractGst(amount, mode = 'inc') {
+  const a = clampNumber(amount, 0, 10000000, 0);
+  const m = mode === 'ex' ? 'ex' : 'inc';
+  if (m === 'ex') {
+    const exGst = a;
+    const gst = a * GST_RATE;
+    const incGst = exGst + gst;
+    return { incGst, exGst, gst, mode: m };
+  }
+  const incGst = a;
+  const gst = a / 11;
+  const exGst = a - gst;
+  return { incGst, exGst, gst, mode: m };
+}
+
+// FY2025-26 Australian resident individual income tax (Stage 3 rates) + LITO + 2% Medicare levy.
+function computeAnnualIncomeTaxAU(annualTaxable) {
+  const income = Math.max(0, Number(annualTaxable) || 0);
+  let rawTax = 0;
+  if (income <= 18200) {
+    rawTax = 0;
+  } else if (income <= 45000) {
+    rawTax = (income - 18200) * 0.16;
+  } else if (income <= 135000) {
+    rawTax = 4288 + (income - 45000) * 0.30;
+  } else if (income <= 190000) {
+    rawTax = 31288 + (income - 135000) * 0.37;
+  } else {
+    rawTax = 51638 + (income - 190000) * 0.45;
+  }
+
+  let lito = 0;
+  if (income <= 37500) {
+    lito = 700;
+  } else if (income <= 45000) {
+    lito = Math.max(0, 700 - (income - 37500) * 0.05);
+  } else if (income <= 66667) {
+    lito = Math.max(0, 325 - (income - 45000) * 0.015);
+  }
+  const incomeTax = Math.max(0, rawTax - lito);
+
+  // Standard 2% Medicare levy with single low-income shade-in ($27,222 - $34,027).
+  let medicareLevy = 0;
+  if (income > 27222) {
+    if (income <= 34027) {
+      medicareLevy = Math.min(income * 0.02, (income - 27222) * 0.10);
+    } else {
+      medicareLevy = income * 0.02;
+    }
+  }
+
+  const totalTax = incomeTax + medicareLevy;
+  const effectiveRate = income > 0 ? (totalTax / income) * 100 : 0;
+  return {
+    taxableIncome: income,
+    incomeTax,
+    lito,
+    medicareLevy,
+    totalTax,
+    effectiveRate
+  };
+}
+
+function computeBasPrep(input = {}) {
+  const cfg = normalizeConfig(input);
+  const qInfo = QUARTERS[cfg.quarter];
+
+  // When GST-registered, sales & expenses entered are GST-inclusive (extract 1/11).
+  // When not registered, GST is not charged or claimed (1A = 0, 1B = 0).
+  const label1A = cfg.gstRegistered ? cfg.qSales / 11 : 0;
+  const label1B = cfg.gstRegistered ? cfg.qExpenses / 11 : 0;
+  const netGst = label1A - label1B;
+
+  const salesExGst = cfg.qSales - label1A;
+  const expensesExGst = cfg.qExpenses - label1B;
+  const quarterlyNetProfit = salesExGst - expensesExGst;
+
+  // ATO defines the $75,000 GST registration threshold using GST turnover (ex-GST business income).
+  const annualisedTurnover = salesExGst * 4;
+  const thresholdHeadroom = GST_THRESHOLD - annualisedTurnover;
+  const thresholdPct = (annualisedTurnover / GST_THRESHOLD) * 100;
+  let thresholdStatus = 'safe';
+  if (annualisedTurnover >= GST_THRESHOLD) thresholdStatus = 'over';
+  else if (annualisedTurnover >= GST_NEAR_THRESHOLD) thresholdStatus = 'near';
+
+  const annualProfit = Math.max(0, quarterlyNetProfit * 4);
+  const annualTaxInfo = computeAnnualIncomeTaxAU(annualProfit);
+  let paygReserve = 0;
+  let effectivePaygRate = 0;
+  if (cfg.paygMode === 'auto') {
+    paygReserve = annualTaxInfo.totalTax / 4;
+    effectivePaygRate = salesExGst > 0 ? (paygReserve / salesExGst) * 100 : 0;
+  } else {
+    effectivePaygRate = cfg.paygRate;
+    paygReserve = salesExGst * (cfg.paygRate / 100);
+  }
+
+  const netBasAndPayg = netGst + paygReserve;
+  const totalSetAside = Math.max(0, netBasAndPayg);
+  const netRefund = Math.max(0, -netBasAndPayg);
+  const netKeep = quarterlyNetProfit - paygReserve;
+  const invoice = extractGst(cfg.invoiceAmount, cfg.invoiceMode);
+
+  return {
+    config: cfg,
+    quarterInfo: qInfo,
+    g1Sales: cfg.qSales,
+    label1A,
+    label1B,
+    netGst,
+    salesExGst,
+    expensesExGst,
+    quarterlyNetProfit,
+    annualisedTurnover,
+    thresholdHeadroom,
+    thresholdPct,
+    thresholdStatus,
+    paygReserve,
+    effectivePaygRate,
+    annualTaxInfo,
+    netBasAndPayg,
+    totalSetAside,
+    netRefund,
+    netKeep,
+    invoice
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    GST_THRESHOLD,
+    GST_NEAR_THRESHOLD,
+    QUARTERS,
+    normalizeConfig,
+    extractGst,
+    computeAnnualIncomeTaxAU,
+    computeBasPrep
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'au-abn-bas.language';
+const stateKey = 'au-abn-bas.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  gstRegistered: true,
+  quarter: 'Q1',
+  qSales: 27500,
+  qExpenses: 5500,
+  paygMode: 'auto',
+  paygRate: 15,
+  invoiceAmount: 1100,
+  invoiceMode: 'inc'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:au-abn-bas:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:au-abn-bas:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:au-abn-bas:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatAud(amount, decimals = 0) {
+  const n = Number(amount) || 0;
+  const abs = Math.abs(n);
+  const formatted = abs.toLocaleString('en-AU', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+  return (n < 0 ? '−$' : '$') + formatted;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'au-abn-bas', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:au-abn-bas:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:au-abn-bas:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      }
+    } catch {}
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderSplitBar(res) {
+  const svg = el('basSvg');
+  if (!svg) return;
+  const W = 640;
+  const padX = 12;
+  const barW = W - padX * 2;
+  const barY = 14;
+  const barH = 22;
+
+  const nodes = [];
+  nodes.push(svgEl('rect', {
+    x: padX, y: barY, width: barW, height: barH, rx: 6,
+    fill: '#e2e0d5'
+  }));
+
+  const keepPos = Math.max(0, res.netKeep);
+  const expPos = Math.max(0, res.qExpenses !== undefined ? res.config.qExpenses : res.expensesExGst);
+  const gstPos = Math.max(0, res.netGst);
+  const paygPos = Math.max(0, res.paygReserve);
+  const total = keepPos + expPos + gstPos + paygPos;
+
+  if (total > 0) {
+    const segs = [
+      { val: keepPos, color: '#1d5b49', label: 'Keep' },
+      { val: expPos, color: '#c7c3b4', label: 'Expenses' },
+      { val: gstPos, color: '#d9a441', label: 'GST' },
+      { val: paygPos, color: '#4b6a78', label: 'PAYG' }
+    ].filter(s => s.val > 0);
+
+    let cursorX = padX;
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      const w = i === segs.length - 1
+        ? Math.max(0, padX + barW - cursorX)
+        : (seg.val / total) * barW;
+      if (w >= 0.5) {
+        nodes.push(svgEl('rect', {
+          x: cursorX.toFixed(1),
+          y: barY,
+          width: w.toFixed(1),
+          height: barH,
+          fill: seg.color
+        }));
+      }
+      const pct = Math.round((seg.val / total) * 100);
+      if (w >= 46) {
+        nodes.push(svgEl('text', {
+          x: (cursorX + w / 2).toFixed(1),
+          y: barY + 38,
+          'text-anchor': 'middle',
+          fill: '#56635b',
+          'font-size': 11,
+          'font-weight': 600
+        }, `${pct}%`));
+      }
+      cursorX += w;
+    }
+  } else {
+    nodes.push(svgEl('text', {
+      x: W / 2, y: barY + 38, 'text-anchor': 'middle', fill: '#56635b', 'font-size': 11
+    }, '$0'));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = computeBasPrep(state);
+  state = res.config;
+
+  // Hero card
+  const isRefund = res.netBasAndPayg < 0;
+  el('heroLabel').textContent = isRefund ? t.heroLabelRefund : t.heroLabelPayable;
+  el('totalReserveValue').textContent = formatAud(isRefund ? res.netRefund : res.totalSetAside);
+
+  if (state.gstRegistered) {
+    el('reserveSub').textContent = t.heroSubGstPayg
+      .replace('{gst}', formatAud(res.netGst))
+      .replace('{payg}', formatAud(res.paygReserve));
+  } else {
+    el('reserveSub').textContent = t.heroSubNoGst
+      .replace('{payg}', formatAud(res.paygReserve));
+  }
+
+  const pill = el('statusPill');
+  const statusMap = {
+    safe: t.statusBelow,
+    near: t.statusNear,
+    over: t.statusOver
+  };
+  pill.dataset.status = res.thresholdStatus;
+  pill.textContent = statusMap[res.thresholdStatus];
+
+  el('thresholdText').textContent = `${formatAud(res.annualisedTurnover)} / $75,000`;
+  const fill = el('thresholdFill');
+  fill.dataset.status = res.thresholdStatus;
+  fill.style.width = `${Math.min(100, Math.max(0, res.thresholdPct)).toFixed(1)}%`;
+
+  const headroomStr = res.thresholdHeadroom >= 0
+    ? t.thresholdHeadroom.replace('{amt}', formatAud(res.thresholdHeadroom))
+    : t.thresholdOverBy.replace('{amt}', formatAud(-res.thresholdHeadroom));
+  el('thresholdPctText').textContent = `${Math.round(res.thresholdPct)}% · ${headroomStr}`;
+
+  // Quarter pills
+  for (const btn of document.querySelectorAll('[data-quarter]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.quarter === state.quarter));
+  }
+  el('quarterDue').textContent = `${res.quarterInfo.period} · ${t.dueText.replace('{due}', res.quarterInfo.due)}`;
+
+  // GST registration toggle
+  for (const btn of document.querySelectorAll('[data-gst]')) {
+    const wantReg = btn.dataset.gst === 'reg';
+    btn.setAttribute('aria-pressed', String(wantReg === state.gstRegistered));
+  }
+
+  // Sales & expenses inputs + subtitles
+  el('qSalesLabel').textContent = state.gstRegistered ? t.salesLabelReg : t.salesLabelUnreg;
+  el('qExpLabel').textContent = state.gstRegistered ? t.expLabelReg : t.expLabelUnreg;
+
+  const salesInput = el('qSales');
+  if (document.activeElement !== salesInput) salesInput.value = String(state.qSales);
+  el('qSalesRange').value = String(Math.min(80000, state.qSales));
+  el('qSalesSub').textContent = state.gstRegistered
+    ? t.salesSubReg.replace('{ex}', formatAud(res.salesExGst)).replace('{gst}', formatAud(res.label1A))
+    : t.salesSubUnreg.replace('{ann}', formatAud(res.annualisedTurnover));
+
+  const expInput = el('qExp');
+  if (document.activeElement !== expInput) expInput.value = String(state.qExpenses);
+  el('qExpRange').value = String(Math.min(40000, state.qExpenses));
+  el('qExpSub').textContent = state.gstRegistered
+    ? t.expSubReg.replace('{ex}', formatAud(res.expensesExGst)).replace('{gst}', formatAud(res.label1B))
+    : t.expSubUnreg.replace('{profit}', formatAud(res.quarterlyNetProfit));
+
+  // PAYG controls
+  for (const btn of document.querySelectorAll('[data-payg]')) {
+    const val = btn.dataset.payg;
+    const pressed = val === 'auto'
+      ? state.paygMode === 'auto'
+      : (state.paygMode === 'custom' && Number(val) === state.paygRate);
+    btn.setAttribute('aria-pressed', String(pressed));
+  }
+  const paygInput = el('paygRateInput');
+  if (document.activeElement !== paygInput) {
+    paygInput.value = state.paygMode === 'auto'
+      ? String(Math.round(res.effectivePaygRate * 10) / 10)
+      : String(state.paygRate);
+  }
+  el('paygSub').textContent = (state.paygMode === 'auto' ? t.paygSubAuto : t.paygSubCustom)
+    .replace('{rate}', res.effectivePaygRate.toFixed(1))
+    .replace('{amt}', formatAud(res.paygReserve));
+
+  // BAS breakdown
+  el('box1A').textContent = formatAud(res.label1A);
+  el('box1B').textContent = formatAud(res.label1B);
+  el('boxNetGst').textContent = res.netGst >= 0
+    ? t.boxNetGstPay.replace('{amt}', formatAud(res.netGst))
+    : t.boxNetGstRef.replace('{amt}', formatAud(-res.netGst));
+  el('boxNetKeep').textContent = formatAud(res.netKeep);
+
+  // Quick 1/11 invoice extractor
+  for (const btn of document.querySelectorAll('[data-inv-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.invMode === state.invoiceMode));
+  }
+  const invInput = el('invoiceAmt');
+  if (document.activeElement !== invInput) invInput.value = String(state.invoiceAmount);
+  el('invoiceResult').textContent = state.invoiceMode === 'inc'
+    ? t.invoiceOutInc
+        .replace('{gst}', formatAud(res.invoice.gst, 2))
+        .replace('{ex}', formatAud(res.invoice.exGst, 2))
+    : t.invoiceOutEx
+        .replace('{gst}', formatAud(res.invoice.gst, 2))
+        .replace('{inc}', formatAud(res.invoice.incGst, 2));
+
+  renderSplitBar(res);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-quarter]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, quarter: btn.dataset.quarter });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-gst]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, gstRegistered: btn.dataset.gst === 'reg' });
+    saveState();
+    render();
+  };
+}
+
+function updateSales(next) {
+  state = normalizeConfig({ ...state, qSales: next });
+  saveState();
+  render();
+}
+el('qSalesDown').onclick = () => updateSales(Math.max(0, state.qSales - 500));
+el('qSalesUp').onclick = () => updateSales(state.qSales + 500);
+el('qSales').oninput = () => {
+  const v = Number(el('qSales').value);
+  if (Number.isFinite(v) && v >= 0) updateSales(v);
+};
+el('qSales').onblur = () => { el('qSales').value = String(state.qSales); };
+el('qSalesRange').oninput = () => updateSales(Number(el('qSalesRange').value));
+
+function updateExp(next) {
+  state = normalizeConfig({ ...state, qExpenses: next });
+  saveState();
+  render();
+}
+el('qExpDown').onclick = () => updateExp(Math.max(0, state.qExpenses - 200));
+el('qExpUp').onclick = () => updateExp(state.qExpenses + 200);
+el('qExp').oninput = () => {
+  const v = Number(el('qExp').value);
+  if (Number.isFinite(v) && v >= 0) updateExp(v);
+};
+el('qExp').onblur = () => { el('qExp').value = String(state.qExpenses); };
+el('qExpRange').oninput = () => updateExp(Number(el('qExpRange').value));
+
+for (const btn of document.querySelectorAll('[data-payg]')) {
+  btn.onclick = () => {
+    const val = btn.dataset.payg;
+    if (val === 'auto') {
+      state = normalizeConfig({ ...state, paygMode: 'auto' });
+    } else {
+      state = normalizeConfig({ ...state, paygMode: 'custom', paygRate: Number(val) });
+    }
+    saveState();
+    render();
+  };
+}
+
+function updatePaygRate(next) {
+  state = normalizeConfig({ ...state, paygMode: 'custom', paygRate: next });
+  saveState();
+  render();
+}
+el('paygDown').onclick = () => {
+  const base = state.paygMode === 'auto' ? Math.round(computeBasPrep(state).effectivePaygRate) : state.paygRate;
+  updatePaygRate(Math.max(0, base - 1));
+};
+el('paygUp').onclick = () => {
+  const base = state.paygMode === 'auto' ? Math.round(computeBasPrep(state).effectivePaygRate) : state.paygRate;
+  updatePaygRate(Math.min(50, base + 1));
+};
+el('paygRateInput').oninput = () => {
+  const v = Number(el('paygRateInput').value);
+  if (Number.isFinite(v) && v >= 0) updatePaygRate(v);
+};
+el('paygRateInput').onblur = () => {
+  const res = computeBasPrep(state);
+  el('paygRateInput').value = state.paygMode === 'auto'
+    ? String(Math.round(res.effectivePaygRate * 10) / 10)
+    : String(state.paygRate);
+};
+
+for (const btn of document.querySelectorAll('[data-inv-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, invoiceMode: btn.dataset.invMode });
+    saveState();
+    render();
+  };
+}
+el('invoiceAmt').oninput = () => {
+  const v = Number(el('invoiceAmt').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeConfig({ ...state, invoiceAmount: v });
+    saveState();
+    render();
+  }
+};
+el('invoiceAmt').onblur = () => { el('invoiceAmt').value = String(state.invoiceAmount); };
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeBasPrep(state);
+  const statusText = state.gstRegistered ? t.gstRegBtn : t.gstUnregBtn;
+  const netGstText = res.netGst >= 0
+    ? t.boxNetGstPay.replace('{amt}', formatAud(res.netGst))
+    : t.boxNetGstRef.replace('{amt}', formatAud(-res.netGst));
+  const paygModeText = state.paygMode === 'auto'
+    ? `Auto FY25-26, ${res.effectivePaygRate.toFixed(1)}%`
+    : `${res.effectivePaygRate.toFixed(1)}%`;
+  const totalText = res.netBasAndPayg < 0
+    ? t.boxNetGstRef.replace('{amt}', formatAud(res.netRefund))
+    : formatAud(res.totalSetAside);
+
+  const text = t.summaryTemplate
+    .replace('{quarter}', res.quarterInfo.label)
+    .replace('{period}', res.quarterInfo.period)
+    .replace('{due}', res.quarterInfo.due)
+    .replace('{status}', statusText)
+    .replace('{sales}', formatAud(res.g1Sales))
+    .replace('{b1a}', formatAud(res.label1A))
+    .replace('{b1b}', formatAud(res.label1B))
+    .replace('{netGst}', netGstText)
+    .replace('{paygMode}', paygModeText)
+    .replace('{payg}', formatAud(res.paygReserve))
+    .replace('{total}', totalText)
+    .replace('{annual}', formatAud(res.annualisedTurnover));
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'au-abn-bas-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = (messages[document.documentElement.lang] || messages.en).download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
