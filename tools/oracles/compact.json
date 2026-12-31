@@ -1,0 +1,140 @@
+{
+  "appId": "au-abn-bas",
+  "defaultEvaluationDate": "2026-09-01",
+  "defaults": {
+    "gstStatus": "registered",
+    "businessType": "general",
+    "annualTurnoverAud": "90000.00",
+    "gstInclusiveSalesAud": "22000.00",
+    "gstInclusivePurchasesAud": "5500.00",
+    "paygMode": "auto",
+    "customPaygRatePct": "15.00",
+    "invoiceMode": "inc",
+    "invoiceAmountAud": "11000.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "75,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "2000000000",
+      "extra": [
+        ["0", 0],
+        ["22000.00", 2200000],
+        ["75000.00", 7500000],
+        ["1234.56", 123456],
+        ["-1.00", null],
+        ["22000.123", null]
+      ],
+      "basis": "AU-ABN-AUD: Strict non-negative AUD parser (0.00..20000000.00, 2dp cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "annualTurnoverField": {
+        "field": "annualTurnoverAud",
+        "outputId": "thresholdHeadroomAud",
+        "evaluationDate": "2026-09-01",
+        "valid": ["75000.00", 0],
+        "cases": [["", null], ["-0.01", null], ["20000000.01", null], ["75,000.00", null], ["75000.123", null]],
+        "basis": "Annual GST turnover in AUD (0.00..20000000.00, ungrouped, <=2dp)"
+      },
+      "salesField": {
+        "field": "gstInclusiveSalesAud",
+        "outputId": "gstCollectedAud",
+        "evaluationDate": "2026-09-01",
+        "valid": ["22000.00", 200000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["22,000.00", null], ["22000.999", null]],
+        "basis": "Quarterly GST-inclusive taxable sales in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "purchasesField": {
+        "field": "gstInclusivePurchasesAud",
+        "outputId": "gstCreditsAud",
+        "evaluationDate": "2026-09-01",
+        "valid": ["5500.00", 50000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["5,500.00", null], ["5500.001", null]],
+        "basis": "Quarterly GST-inclusive creditable purchases in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "customPaygField": {
+        "field": "customPaygRatePct",
+        "outputId": "paygReserveAud",
+        "evaluationDate": "2026-09-01",
+        "valid": ["15.00", 240500],
+        "cases": [["", null], ["-0.01", null], ["50.01", null], ["15.123", null]],
+        "basis": "Custom PAYG instalment rate percentage (0.00..50.00, <=2dp)"
+      },
+      "invoiceField": {
+        "field": "invoiceAmountAud",
+        "outputId": "invoiceGstAud",
+        "evaluationDate": "2026-09-01",
+        "valid": ["11000.00", 100000],
+        "cases": [["", null], ["-0.01", null], ["10000000.01", null], ["11,000.00", null], ["11000.123", null]],
+        "basis": "Quick GST extractor invoice amount in AUD (0.00..10000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "gst75kCliff": {
+        "field": "annualTurnoverAud",
+        "outputId": "gstRequired",
+        "evaluationDate": "2026-09-01",
+        "before": ["74999.99", false],
+        "at": ["75000.00", true],
+        "after": ["75000.01", true],
+        "basis": "ATO general business A$75,000 mandatory GST registration cliff: <$75,000 optional; >=$75,000 mandatory"
+      },
+      "gstRefundCliff": {
+        "field": "gstInclusivePurchasesAud",
+        "outputId": "netGstPayableAud",
+        "evaluationDate": "2026-09-01",
+        "before": ["21999.89", 1],
+        "at": ["22000.00", 0],
+        "after": ["22000.11", -1],
+        "basis": "BAS Net GST (1A - 1B) cliff at equal sales/purchases ($22,000): transitions from +$0.01 payable to $0.00 to -$0.01 refund"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Excl A$10,000 -> 10% GST A$1,000, Gross A$11,000", {"invoiceMode": "ex", "invoiceAmountAud": "10000.00"}, {"invoiceExGstAud": 1000000, "invoiceGstAud": 100000, "invoiceIncGstAud": 1100000}, "10000 * 10% = 1000 GST; gross = 11000"],
+    ["O02", "LAW-SPEC Case 2: Incl A$11,000 -> 1/11 GST A$1,000, Net A$10,000", {"invoiceMode": "inc", "invoiceAmountAud": "11000.00"}, {"invoiceIncGstAud": 1100000, "invoiceGstAud": 100000, "invoiceExGstAud": 1000000}, "11000 / 11 = 1000 GST; ex-GST = 10000"],
+    ["O03", "LAW-SPEC Case 3 + Default: Sales $22k, Purchases $5.5k -> Net BAS $1,500 + FY26-27 Auto PAYG $2,405", {}, {"gstCollectedAud": 200000, "gstCreditsAud": 50000, "netGstPayableAud": 150000, "salesExGstAud": 2000000, "purchasesExGstAud": 500000, "quarterlyNetProfitAud": 1500000, "annualisedProfitAud": 6000000, "annualIncomeTaxAud": 842000, "annualMedicareLevyAud": 120000, "annualTotalTaxAud": 962000, "paygReserveAud": 240500, "totalSetAsideAud": 390500, "quarterlyNetKeepAud": 1259500}, "1A=2000, 1B=500, Net GST=1500; FY26-27 tax on $60k = 4020+4500-100 LITO=8420 + 1200 Medicare = 9620/4 = 2405"],
+    ["O04", "LAW-SPEC Case 4: General business turnover $75,000 exact -> mandatory GST", {"businessType": "general", "annualTurnoverAud": "75000.00"}, {"gstThresholdAud": 7500000, "gstRequired": true, "thresholdHeadroomAud": 0}, "75000 >= 75000 -> mandatory registration, headroom $0"],
+    ["O05", "LAW-SPEC Case 5: General business turnover $60,000 -> optional GST", {"businessType": "general", "annualTurnoverAud": "60000.00"}, {"gstThresholdAud": 7500000, "gstRequired": false, "thresholdHeadroomAud": 1500000}, "60000 < 75000 -> optional registration, headroom $15,000"],
+    ["O06", "Threshold boundary $74,999.99 -> optional GST", {"businessType": "general", "annualTurnoverAud": "74999.99"}, {"gstRequired": false, "thresholdHeadroomAud": 1}, "1c below $75,000 threshold -> optional"],
+    ["O07", "Threshold boundary $75,000.01 -> mandatory GST", {"businessType": "general", "annualTurnoverAud": "75000.01"}, {"gstRequired": true, "thresholdHeadroomAud": -1}, "1c above $75,000 threshold -> mandatory"],
+    ["O08", "Non-profit $149,999.99 -> optional GST", {"businessType": "nonprofit", "annualTurnoverAud": "149999.99"}, {"gstThresholdAud": 15000000, "gstRequired": false, "thresholdHeadroomAud": 1}, "Non-profit $150k threshold, 1c below -> optional"],
+    ["O09", "Non-profit $150,000.00 exact -> mandatory GST", {"businessType": "nonprofit", "annualTurnoverAud": "150000.00"}, {"gstThresholdAud": 15000000, "gstRequired": true, "thresholdHeadroomAud": 0}, "Non-profit exact $150k -> mandatory"],
+    ["O10", "Ride-sourcing $0.00 turnover -> mandatory GST", {"businessType": "rideshare", "annualTurnoverAud": "0.00"}, {"gstThresholdAud": 0, "gstRequired": true, "thresholdHeadroomAud": 0}, "Taxi/ride-sourcing mandatory GST from $0"],
+    ["O11", "LAW-SPEC Case 7: Ride-sourcing $10,000 turnover -> mandatory GST", {"businessType": "rideshare", "annualTurnoverAud": "10000.00"}, {"gstThresholdAud": 0, "gstRequired": true, "thresholdHeadroomAud": -1000000}, "Ride-sourcing threshold $0 -> mandatory"],
+    ["O12", "Unregistered sole trader ($15k sales, $3k costs -> $48k annual profit)", {"gstStatus": "unregistered", "annualTurnoverAud": "60000.00", "gstInclusiveSalesAud": "15000.00", "gstInclusivePurchasesAud": "3000.00"}, {"gstCollectedAud": 0, "gstCreditsAud": 0, "netGstPayableAud": 0, "salesExGstAud": 1500000, "purchasesExGstAud": 300000, "quarterlyNetProfitAud": 1200000, "annualisedProfitAud": 4800000, "annualIncomeTaxAud": 464000, "annualMedicareLevyAud": 96000, "annualTotalTaxAud": 560000, "paygReserveAud": 140000, "totalSetAsideAud": 140000, "quarterlyNetKeepAud": 1060000}, "No GST; FY26-27 tax on $48k = 4020+900-280 LITO=4640 + 960 Medicare = 5600/4 = 1400"],
+    ["O13", "All zero inputs", {"annualTurnoverAud": "0.00", "gstInclusiveSalesAud": "0.00", "gstInclusivePurchasesAud": "0.00", "invoiceAmountAud": "0.00"}, {"gstRequired": false, "gstCollectedAud": 0, "gstCreditsAud": 0, "netGstPayableAud": 0, "paygReserveAud": 0, "totalSetAsideAud": 0, "netRefundAud": 0, "isNetRefund": false, "invoiceGstAud": 0}, "Zero activity -> all zero outputs"],
+    ["O14", "GST refund quarter ($11k sales, $33k purchases, 0% custom PAYG)", {"gstInclusiveSalesAud": "11000.00", "gstInclusivePurchasesAud": "33000.00", "paygMode": "custom", "customPaygRatePct": "0.00"}, {"gstCollectedAud": 100000, "gstCreditsAud": 300000, "netGstPayableAud": -200000, "paygReserveAud": 0, "netBasAndPaygAud": -200000, "totalSetAsideAud": 0, "netRefundAud": 200000, "isNetRefund": true, "quarterlyNetProfitAud": -2000000, "annualisedProfitAud": 0}, "1A=1000, 1B=3000 -> -$2,000 GST refund"],
+    ["O15", "GST refund partially offset by 15% custom PAYG -> net payable $500", {"gstInclusiveSalesAud": "11000.00", "gstInclusivePurchasesAud": "22000.00", "paygMode": "custom", "customPaygRatePct": "15.00"}, {"gstCollectedAud": 100000, "gstCreditsAud": 200000, "netGstPayableAud": -100000, "salesExGstAud": 1000000, "paygReserveAud": 150000, "netBasAndPaygAud": 50000, "totalSetAsideAud": 50000, "netRefundAud": 0, "isNetRefund": false}, "Net GST -$1,000 + PAYG $1,500 = +$500 payable"],
+    ["O16", "Loss quarter with Auto PAYG -> $0 income tax & $500 GST refund", {"gstInclusiveSalesAud": "5500.00", "gstInclusivePurchasesAud": "11000.00", "paygMode": "auto"}, {"gstCollectedAud": 50000, "gstCreditsAud": 100000, "netGstPayableAud": -50000, "quarterlyNetProfitAud": -500000, "annualisedProfitAud": 0, "annualTotalTaxAud": 0, "paygReserveAud": 0, "netRefundAud": 50000, "isNetRefund": true}, "Loss quarter floors annualised profit at $0 -> $0 PAYG, $500 GST refund"],
+    ["O17", "1/11th HALF_UP rounding down ($100.00 -> $9.09 GST)", {"gstInclusiveSalesAud": "100.00", "gstInclusivePurchasesAud": "0.00"}, {"gstCollectedAud": 909, "salesExGstAud": 9091}, "10000/11 = 909.09 -> 909c ($9.09); ex-GST $90.91"],
+    ["O18", "1/11th HALF_UP rounding up ($100.05 -> $9.10 GST)", {"invoiceMode": "inc", "invoiceAmountAud": "100.05"}, {"invoiceGstAud": 910, "invoiceExGstAud": 9095}, "10005/11 = 909.545 -> 910c ($9.10); ex-GST $90.95"],
+    ["O19", "10% Ex-GST HALF_UP rounding ($99.95 -> $10.00 GST)", {"invoiceMode": "ex", "invoiceAmountAud": "99.95"}, {"invoiceGstAud": 1000, "invoiceIncGstAud": 10995}, "9995 * 10 / 100 = 999.5 -> HALF_UP 1000c ($10.00)"],
+    ["O20", "FY 2026-27 tax-free threshold $18,200 exact -> $0 tax", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "4550.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 1820000, "annualIncomeTaxAud": 0, "annualMedicareLevyAud": 0, "paygReserveAud": 0}, "4550*4 = $18,200 exact tax-free threshold"],
+    ["O21", "FY 2026-27 15% bracket ($24,000 annual profit) + full $700 LITO, $0 Medicare", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "6000.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 2400000, "annualIncomeTaxAud": 17000, "annualMedicareLevyAud": 0, "annualTotalTaxAud": 17000, "paygReserveAud": 4250}, "(24000-18200)*15% = 870 - 700 LITO = 170; Medicare 0; PAYG 42.50"],
+    ["O22", "Medicare lower threshold $28,011.00 exact -> $0 Medicare", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "7002.75", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 2801100, "annualIncomeTaxAud": 77165, "annualMedicareLevyAud": 0, "annualTotalTaxAud": 77165, "paygReserveAud": 19291}, "(28011-18200)*15% = 1471.65 - 700 LITO = 771.65; Medicare 0; PAYG 192.91"],
+    ["O23", "LAW-SPEC Case 6: Medicare shade-in at $30,000.00 + FY26-27 15% bracket", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "7500.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 3000000, "annualIncomeTaxAud": 107000, "annualMedicareLevyAud": 19890, "annualTotalTaxAud": 126890, "paygReserveAud": 31723}, "(30000-18200)*15% = 1770 - 700 LITO = 1070; Medicare (30000-28011)*10% = 198.90; 1268.90/4 = 317.23"],
+    ["O24", "Medicare shade-in near top ($35,012.00 -> $700.10 < 2%)", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "8753.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 3501200, "annualIncomeTaxAud": 182180, "annualMedicareLevyAud": 70010, "annualTotalTaxAud": 252190, "paygReserveAud": 63048}, "Shade-in (35012-28011)*10% = 700.10 < 700.24 full 2%"],
+    ["O25", "Medicare upper threshold $35,014.00 exact -> full 2% ($700.28)", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "8753.50", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 3501400, "annualIncomeTaxAud": 182210, "annualMedicareLevyAud": 70028, "annualTotalTaxAud": 252238, "paygReserveAud": 63060}, "Full 2% = 700.28 < shade-in 700.30; total 2522.38/4 = 630.60"],
+    ["O26", "LITO band 1/2 boundary $37,500.00 exact", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "9375.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 3750000, "annualIncomeTaxAud": 219500, "annualMedicareLevyAud": 75000, "annualTotalTaxAud": 294500, "paygReserveAud": 73625}, "(37500-18200)*15%=2895 - 700 LITO=2195 + 750 Medicare = 2945/4 = 736.25"],
+    ["O27", "FY 2026-27 15%/30% bracket boundary $45,000.00 exact", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "11250.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 4500000, "annualIncomeTaxAud": 369500, "annualMedicareLevyAud": 90000, "annualTotalTaxAud": 459500, "paygReserveAud": 114875}, "26800*15%=4020 - 325 LITO=3695 + 900 Medicare = 4595/4 = 1148.75"],
+    ["O28", "LITO fully phased out at $66,668.00", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "16667.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 6666800, "annualIncomeTaxAud": 1052040, "annualMedicareLevyAud": 133336, "annualTotalTaxAud": 1185376, "paygReserveAud": 296344}, "4020 + 21668*30% = 10520.40, LITO=0 + 1333.36 Medicare = 11853.76/4 = 2963.44"],
+    ["O29", "FY 2026-27 30%/37% bracket boundary $135,000.00 exact", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "33750.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 13500000, "annualIncomeTaxAud": 3102000, "annualMedicareLevyAud": 270000, "annualTotalTaxAud": 3372000, "paygReserveAud": 843000}, "4020 + 90000*30% = 31020 + 2700 Medicare = 33720/4 = 8430"],
+    ["O30", "FY 2026-27 37%/45% bracket boundary $190,000.00 exact", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "47500.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 19000000, "annualIncomeTaxAud": 5137000, "annualMedicareLevyAud": 380000, "annualTotalTaxAud": 5517000, "paygReserveAud": 1379250}, "31020 + 55000*37% = 51370 + 3800 Medicare = 55170/4 = 13792.50"],
+    ["O31", "FY 2026-27 top 45% bracket ($240,000.00 annual profit)", {"gstStatus": "unregistered", "gstInclusiveSalesAud": "60000.00", "gstInclusivePurchasesAud": "0.00"}, {"annualisedProfitAud": 24000000, "annualIncomeTaxAud": 7387000, "annualMedicareLevyAud": 480000, "annualTotalTaxAud": 7867000, "paygReserveAud": 1966750}, "51370 + 50000*45% = 73870 + 4800 Medicare = 78670/4 = 19667.50"],
+    ["O32", "Custom PAYG 12.50% on registered ex-GST sales ($20,000)", {"paygMode": "custom", "customPaygRatePct": "12.50"}, {"salesExGstAud": 2000000, "paygReserveAud": 250000, "netGstPayableAud": 150000, "totalSetAsideAud": 400000, "quarterlyNetKeepAud": 1250000}, "20000 * 12.50% = 2500 PAYG + 1500 GST = 4000 set-aside"],
+    ["O33", "Custom PAYG max rate 50.00% on registered ex-GST sales ($20,000)", {"paygMode": "custom", "customPaygRatePct": "50.00"}, {"paygReserveAud": 1000000, "totalSetAsideAud": 1150000, "quarterlyNetKeepAud": 500000}, "20000 * 50% = 10000 PAYG + 1500 GST = 11500 set-aside"],
+    ["O34", "FY 2026-27 window end date 2027-06-30 parity check", {}, {"netGstPayableAud": 150000, "paygReserveAud": 240500, "totalSetAsideAud": 390500}, "Last day of FY 2026-27 (2027-06-30) uses au-abn-bas-fy2627", "2027-06-30"]
+  ]
+}

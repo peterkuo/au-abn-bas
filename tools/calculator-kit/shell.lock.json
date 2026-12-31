@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "au-abn-bas",
+  "defaultLang": "en",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "a294b0e5ba760afc18b28263f9a9c36bb40258073b7735ac4f276ca0f50d2ff8",
+    "site.js": "4117a02c6d374822d872bcab3e93097d5cfd2e13caa3890250f28c470495f374",
+    "download.js": "562ae4735c03c9adcc82e598fa034461b84ec2ccb9415790b638dfca7b9d5811",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

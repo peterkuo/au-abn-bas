@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="AU">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="AU ABN GST &amp; BAS Prep — Australia sole trader $75k GST registration threshold tracker, 1/11 GST extractor, and quarterly BAS net GST &amp; PAYG reserve estimator.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Australia FY 2026–27 ATO GST (10% / 1/11th), A$75,000 registration threshold, quarterly BAS net GST (1A−1B), and FY 2026–27 PAYG income tax + 2% Medicare levy reserve calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="AU ABN GST &amp; BAS Prep">
-  <meta property="og:description" content="Check Australia's $75k GST threshold, extract 1/11 GST, and estimate quarterly BAS net GST &amp; PAYG tax reserve offline.">
-  <title>AU ABN GST &amp; BAS Prep</title>
+  <meta property="og:title" content="AU ABN GST &amp; BAS Prep (FY 2026–27)">
+  <meta property="og:description" content="Offline FY 2026–27 Australian sole trader GST 1/11th extractor, A$75,000 threshold check, quarterly BAS 1A−1B net GST, and PAYG tax reserve calculator.">
+  <title>AU ABN GST &amp; BAS Prep (FY 2026–27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,196 +29,213 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main data-region="AU">
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">AU ABN GST &amp; BAS Prep</strong>
-          <span class="region-badge" data-text="regionBadge">AU Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 6.5v11M15 9.2c0-1.2-1.3-2-3-2s-3 .8-3 2 1.2 1.8 3 2.2 3 1 3 2.4-1.3 2.2-3 2.2-3-.9-3-2.1" fill="none"></path>
+          </svg>
+          <strong data-text="appName">AU ABN GST &amp; BAS (FY 2026–27)</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">10% GST (1/11) · A$75k Threshold · BAS 1A−1B · FY 2026–27 PAYG Reserve</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help &amp; ATO Rules" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="au-abn-bas-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span id="heroLabel" class="label" data-text="heroLabelPayable">Quarterly ATO &amp; Tax Set-Aside</span>
-        <span id="statusPill" class="status-pill" data-status="over">GST threshold $75k+</span>
-      </div>
-      <div class="hero-metric">
-        <output id="totalReserveValue" dir="ltr">$0</output>
-        <span id="reserveSub" class="sub-metric"></span>
-      </div>
-      <div class="threshold-box">
-        <div class="threshold-head">
-          <span class="muted" data-text="thresholdLabel">Annualised GST turnover vs $75,000</span>
-          <strong id="thresholdText" class="num" dir="ltr">$0 / $75,000</strong>
-        </div>
-        <div class="progress-track" aria-hidden="true">
-          <div id="thresholdFill" class="progress-fill"></div>
-        </div>
-        <div class="threshold-foot">
-          <small id="thresholdPctText" class="muted num"></small>
-        </div>
-      </div>
-      <div class="quarter-row">
-        <span class="shift-label" data-text="quarterLabel">BAS Quarter</span>
-        <div class="pill-row" role="group" aria-label="BAS Quarter">
-          <button type="button" class="pill-sm" data-quarter="Q1">Q1</button>
-          <button type="button" class="pill-sm" data-quarter="Q2">Q2</button>
-          <button type="button" class="pill-sm" data-quarter="Q3">Q3</button>
-          <button type="button" class="pill-sm" data-quarter="Q4">Q4</button>
-        </div>
-        <small id="quarterDue" class="muted num"></small>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ATO FY 2026–27 (1 Jul 2026 – 30 Jun 2027) · 10% GST (1/11) · A$75k Threshold · 15% Tax Cut &amp; 2% Medicare Levy</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="AU BAS &amp; PAYG Summary">
+      <div class="ms-item"><span data-text="msSetAside">Set-Aside</span><strong id="msSetAsideVal">$3,905.00</strong></div>
+      <div class="ms-item"><span data-text="msNetGst">Net GST</span><strong id="msNetGstVal">$1,500.00</strong></div>
+      <div class="ms-item"><span data-text="msPayg">PAYG Tax</span><strong id="msPaygVal">$2,405.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="gstStatusLabel">GST registration status</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-gst="reg" data-text="gstRegBtn">Registered for GST (1/11 BAS)</button>
-          <button type="button" class="mode-btn" data-gst="unreg" data-text="gstUnregBtn">Not Registered (&lt; $75k check)</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">FY 2026–27 ABN &amp; BAS Inputs (AUD)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label id="qSalesLabel" for="qSales" class="label" data-text="salesLabelReg">Quarterly sales (inc. GST · G1)</label>
-          <div class="stepper">
-            <button id="qSalesDown" type="button" aria-label="-500">−500</button>
-            <input id="qSales" type="number" inputmode="numeric" min="0" max="2000000" step="100" value="27500">
-            <button id="qSalesUp" type="button" aria-label="+500">+500</button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="standardBas" data-text="presetStandard">Standard BAS</button>
+          <button type="button" class="chip" data-preset="belowThreshold" data-text="presetBelow">Under $75k</button>
+          <button type="button" class="chip" data-preset="rideshareBas" data-text="presetRideshare">Rideshare ($0)</button>
+          <button type="button" class="chip" data-preset="gstRefundQuarter" data-text="presetRefund">GST Refund</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="gstStatus" data-text="lblGstStatus">GST Registration Status</label>
+            <select id="gstStatus" name="gstStatus">
+              <option value="registered" selected data-text="optGstReg">Registered (1/11 BAS)</option>
+              <option value="unregistered" data-text="optGstUnreg">Not Registered</option>
+            </select>
+            <small class="hint" data-text="hintGstStatus">Registered ABN holders charge 10% GST and claim 1/11th GST credits on BAS.</small>
           </div>
-          <input id="qSalesRange" type="range" min="0" max="80000" step="500" value="27500" aria-label="Quarterly sales slider">
-          <small id="qSalesSub" class="muted num"></small>
-        </div>
-
-        <div class="field">
-          <label id="qExpLabel" for="qExp" class="label" data-text="expLabelReg">Quarterly expenses w/ GST</label>
-          <div class="stepper">
-            <button id="qExpDown" type="button" aria-label="-200">−200</button>
-            <input id="qExp" type="number" inputmode="numeric" min="0" max="2000000" step="50" value="5500">
-            <button id="qExpUp" type="button" aria-label="+200">+200</button>
+          <div class="field field-wide">
+            <label for="businessType" data-text="lblBusinessType">Business Type (GST Threshold)</label>
+            <select id="businessType" name="businessType">
+              <option value="general" selected data-text="optBizGeneral">General ($75k cap)</option>
+              <option value="nonprofit" data-text="optBizNonprofit">Non-profit ($150k)</option>
+              <option value="rideshare" data-text="optBizRideshare">Taxi / Rideshare ($0)</option>
+            </select>
+            <small class="hint" data-text="hintBusinessType">ATO mandatory GST turnover threshold: A$75k general, A$150k non-profit, A$0 rideshare.</small>
           </div>
-          <input id="qExpRange" type="range" min="0" max="40000" step="200" value="5500" aria-label="Quarterly expenses slider">
-          <small id="qExpSub" class="muted num"></small>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="paygLabel">PAYG instalment / tax reserve</span>
-        <div class="payg-bar">
-          <div class="payg-pills" role="group" aria-label="PAYG rate presets">
-            <button type="button" class="pill-sm" data-payg="auto" data-text="paygAuto">Auto (FY25–26)</button>
-            <button type="button" class="pill-sm" data-payg="10">10%</button>
-            <button type="button" class="pill-sm" data-payg="15">15%</button>
-            <button type="button" class="pill-sm" data-payg="20">20%</button>
-            <button type="button" class="pill-sm" data-payg="25">25%</button>
+          <div class="field">
+            <label for="annualTurnoverAud" data-text="lblAnnualTurnover">Annual Turnover (A$, ex-GST)</label>
+            <input id="annualTurnoverAud" name="annualTurnoverAud" type="text" inputmode="decimal" autocomplete="off" value="90000.00">
+            <small class="hint" data-text="hintAnnualTurnover">Current or projected 12-month GST turnover (ungrouped, ≤2dp).</small>
           </div>
-          <div class="stepper stepper-compact">
-            <button id="paygDown" type="button" aria-label="-1%">−1%</button>
-            <input id="paygRateInput" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="15" aria-label="Custom PAYG rate percentage">
-            <button id="paygUp" type="button" aria-label="+1%">+1%</button>
+          <div class="field">
+            <label for="gstInclusiveSalesAud" data-text="lblSales">Quarterly Sales G1 (A$, inc. GST)</label>
+            <input id="gstInclusiveSalesAud" name="gstInclusiveSalesAud" type="text" inputmode="decimal" autocomplete="off" value="22000.00">
+            <small class="hint" data-text="hintSales">Taxable quarterly sales (Label 1A = sales ÷ 11 when registered).</small>
           </div>
-        </div>
-        <small id="paygSub" class="muted num"></small>
-      </div>
-    </section>
-
-    <section class="card summary-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="basTitle">Quarterly BAS &amp; Cash Split</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-keep"></i><span data-text="legendKeep">Net keep</span></span>
-          <span class="leg-item"><i class="swatch swatch-exp"></i><span data-text="legendExpenses">Expenses</span></span>
-          <span class="leg-item"><i class="swatch swatch-gst"></i><span data-text="legendGst">Net GST</span></span>
-          <span class="leg-item"><i class="swatch swatch-payg"></i><span data-text="legendPayg">PAYG reserve</span></span>
-        </div>
-      </div>
-
-      <div class="svg-wrap">
-        <svg id="basSvg" viewBox="0 0 640 62" role="img" aria-label="Quarterly cash split bar"></svg>
-      </div>
-
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="box1A">1A · GST on sales</span>
-          <strong id="box1A" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="box1B">1B · GST credits</span>
-          <strong id="box1B" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="boxNetGst">Net GST (1A − 1B)</span>
-          <strong id="boxNetGst" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="boxNetKeep">After-tax keep</span>
-          <strong id="boxNetKeep" class="num accent-text" dir="ltr">$0</strong>
-        </div>
-      </div>
-
-      <div class="invoice-box">
-        <div class="invoice-head">
-          <label for="invoiceAmt" class="label" data-text="invoiceTitle">Quick 1/11 GST Extractor</label>
-          <div class="pill-row" role="group" aria-label="GST extraction direction">
-            <button type="button" class="pill-sm" data-inv-mode="inc" data-text="invoiceInc">Inc. GST → 1/11</button>
-            <button type="button" class="pill-sm" data-inv-mode="ex" data-text="invoiceEx">Ex. GST → +10%</button>
+          <div class="field">
+            <label for="gstInclusivePurchasesAud" data-text="lblPurchases">Quarterly Purchases (A$, inc. GST)</label>
+            <input id="gstInclusivePurchasesAud" name="gstInclusivePurchasesAud" type="text" inputmode="decimal" autocomplete="off" value="5500.00">
+            <small class="hint" data-text="hintPurchases">Creditable business purchases (Label 1B = purchases ÷ 11 when registered).</small>
+          </div>
+          <div class="field">
+            <label for="customPaygRatePct" data-text="lblCustomPayg">Custom PAYG Rate (%)</label>
+            <input id="customPaygRatePct" name="customPaygRatePct" type="text" inputmode="decimal" autocomplete="off" value="15.00">
+            <small class="hint" data-text="hintCustomPayg">Used only in Custom PAYG mode (% of ex-GST sales / Label T1, 0–50%).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="paygMode" data-text="lblPaygMode">PAYG Instalment Mode</label>
+            <select id="paygMode" name="paygMode">
+              <option value="auto" selected data-text="optPaygAuto">Auto (FY 2026–27 ATO)</option>
+              <option value="custom" data-text="optPaygCustom">Custom PAYG % (T1)</option>
+            </select>
+            <small class="hint" data-text="hintPaygMode">Auto estimates FY 2026–27 resident income tax (15% bracket) + LITO + 2% Medicare levy.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="invoiceMode" data-text="lblInvoiceMode">Quick 1/11 GST Extractor Mode</label>
+            <select id="invoiceMode" name="invoiceMode">
+              <option value="inc" selected data-text="optInvInc">Inc. GST → 1/11</option>
+              <option value="ex" data-text="optInvEx">Ex. GST → +10%</option>
+            </select>
+            <small class="hint" data-text="hintInvoiceMode">Extract 1/11th GST from an inclusive invoice or add 10% GST to an exclusive quote.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="invoiceAmountAud" data-text="lblInvoiceAmount">Quick Invoice / Quote Amount (A$)</label>
+            <input id="invoiceAmountAud" name="invoiceAmountAud" type="text" inputmode="decimal" autocomplete="off" value="11000.00">
+            <small class="hint" data-text="hintInvoiceAmount">Standalone GST check (e.g. A$10,000 ex-GST = A$1,000 GST / A$11,000 inc-GST).</small>
           </div>
         </div>
-        <div class="invoice-row">
-          <input id="invoiceAmt" type="number" inputmode="decimal" min="0" max="10000000" step="10" value="1100" aria-label="Invoice or quote amount">
-          <output id="invoiceResult" class="num" dir="ltr"></output>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy BAS summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">FY 2026–27 BAS &amp; PAYG Summary</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiSetAside">Quarterly ATO Set-Aside</span>
+            <strong id="kpiSetAsideVal" class="kpi-value">$3,905.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetGst">Net BAS GST (1A−1B)</span>
+            <strong id="kpiNetGstVal" class="kpi-value">$1,500.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPayg">Quarterly PAYG Reserve</span>
+            <strong id="kpiPaygVal" class="kpi-value">$2,405.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetKeep">After-Tax Quarterly Keep</span>
+            <strong id="kpiNetKeepVal" class="kpi-value">$12,595.00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized FY 2026–27 ATO BAS &amp; Tax Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowGstReq">GST Registration Status</dt><dd id="rowGstReqVal">—</dd></div>
+            <div><dt data-text="rowHeadroom">Threshold Headroom</dt><dd id="rowHeadroomVal">—</dd></div>
+            <div><dt data-text="row1A">Label 1A · GST on Sales (1/11)</dt><dd id="row1AVal">—</dd></div>
+            <div><dt data-text="row1B">Label 1B · GST Credits (1/11)</dt><dd id="row1BVal">—</dd></div>
+            <div><dt data-text="rowNetGst">Net BAS GST (1A − 1B)</dt><dd id="rowNetGstVal">—</dd></div>
+            <div><dt data-text="rowSalesEx">Ex-GST Sales (Label T1)</dt><dd id="rowSalesExVal">—</dd></div>
+            <div><dt data-text="rowQProfit">Quarterly Net Profit (Ex-GST)</dt><dd id="rowQProfitVal">—</dd></div>
+            <div><dt data-text="rowAnnProfit">Annualised Profit (×4)</dt><dd id="rowAnnProfitVal">—</dd></div>
+            <div><dt data-text="rowAnnIncomeTax">Est. FY 2026–27 Income Tax (incl. LITO)</dt><dd id="rowAnnIncomeTaxVal">—</dd></div>
+            <div><dt data-text="rowAnnMedicare">Est. Medicare Levy (2% / Shade-In)</dt><dd id="rowAnnMedicareVal">—</dd></div>
+            <div><dt data-text="rowPayg">Quarterly PAYG Reserve</dt><dd id="rowPaygVal">—</dd></div>
+            <div><dt data-text="rowInvSummary">Quick Invoice GST Extractor</dt><dd id="rowInvSummaryVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">ATO Legal Basis (FY 2026–27) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO) — Registering for GST (10% GST, A$75,000 / A$150,000 / A$0 Ride-Sourcing)</a></li>
+        <li><a href="https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO) — Business Activity Statements (BAS Labels G1, 1A, 1B) &amp; PAYG Instalments</a></li>
+        <li><a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO) — Resident Individual Income Tax Rates FY 2026–27 (15% Bracket Effective 1 July 2026)</a></li>
+        <li><a href="https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy/medicare-levy-reduction-for-low-income-earners" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO) — Medicare Levy &amp; Low-Income Thresholds ($28,011–$35,014 Single Shade-In)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; ATO Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">2025–2026 ATO Constants &amp; Formulas</h3>
-      <p data-text="rulesBody"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="au-abn-bas.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
     <details id="versions">
       <summary data-text="pastTitle">Version history</summary>
       <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
@@ -223,13 +244,8 @@
       <ul id="pastVersions"></ul>
       <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
     </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
     <!-- /web:install -->
-
-    <footer>
+    <footer class="dialog-footer">
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -238,10 +254,5 @@
       </div>
     </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

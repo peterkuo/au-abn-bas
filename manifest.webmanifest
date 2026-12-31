@@ -1,22 +1,29 @@
 {
-  "name": "AU ABN GST & BAS Prep",
-  "short_name": "AU BAS Prep",
-  "lang": "en",
-  "start_url": "./",
+  "name": "AU ABN GST & BAS Prep (Australia)",
+  "short_name": "AU ABN GST & BAS",
+  "description": "Australia FY 2026–27 ATO GST (10% / 1/11th), $75,000 registration threshold, quarterly BAS net GST (1A−1B), and FY 2026–27 PAYG income tax + 2% Medicare levy reserve calculator.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#15803d",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

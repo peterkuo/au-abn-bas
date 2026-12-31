@@ -1,182 +1,176 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.auAbnBasCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Australia ABN GST & BAS Prep engine (ATO FY2025-2026 rules).
-// Monetary values are in AUD ($).
-const GST_THRESHOLD = 75000;
-const GST_NEAR_THRESHOLD = 60000;
-const GST_RATE = 0.1;
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const QUARTERS = Object.freeze({
-  Q1: Object.freeze({ id: 'Q1', label: 'Q1', period: 'Jul–Sep', due: '28 Oct' }),
-  Q2: Object.freeze({ id: 'Q2', label: 'Q2', period: 'Oct–Dec', due: '28 Feb' }),
-  Q3: Object.freeze({ id: 'Q3', label: 'Q3', period: 'Jan–Mar', due: '28 Apr' }),
-  Q4: Object.freeze({ id: 'Q4', label: 'Q4', period: 'Apr–Jun', due: '28 Jul' })
+  if (!CK || !DESC) {
+    throw new Error('au-abn-bas: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "au-abn-bas-fy2627",
+    region: "AU",
+    taxYear: 2026,
+    effectiveFrom: "2026-07-01",
+    effectiveTo: "2027-06-30",
+    reviewDue: "2027-06-01",
+    authority: "Australian Taxation Office (ATO)",
+    officialUrl: "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst",
+    currency: "AUD",
+    timeZone: "Australia/Sydney"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'au-abn-bas-state-v2',
+    mirrorV2: 'au-abn-bas-mirror-v2',
+    optIn: 'au-abn-bas-optin-v2',
+    optInGen: 'au-abn-bas-optingen-v2',
+    lang: 'au-abn-bas-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "gstStatus": "registered",
+  "businessType": "general",
+  "annualTurnoverAud": "90000.00",
+  "gstInclusiveSalesAud": "22000.00",
+  "gstInclusivePurchasesAud": "5500.00",
+  "paygMode": "auto",
+  "customPaygRatePct": "15.00",
+  "invoiceMode": "inc",
+  "invoiceAmountAud": "11000.00"
 });
 
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
-}
-
-function normalizeConfig(input = {}) {
-  const gstRegistered = input.gstRegistered !== false;
-  const quarter = Object.hasOwn(QUARTERS, input.quarter) ? input.quarter : 'Q1';
-  const qSales = clampNumber(input.qSales, 0, 2000000, 27500);
-  const qExpenses = clampNumber(input.qExpenses, 0, 2000000, 5500);
-  const paygMode = input.paygMode === 'custom' ? 'custom' : 'auto';
-  const paygRate = clampNumber(input.paygRate, 0, 50, 15);
-  const invoiceAmount = clampNumber(input.invoiceAmount, 0, 10000000, 1100);
-  const invoiceMode = input.invoiceMode === 'ex' ? 'ex' : 'inc';
-  return {
-    gstRegistered,
-    quarter,
-    qSales,
-    qExpenses,
-    paygMode,
-    paygRate,
-    invoiceAmount,
-    invoiceMode
-  };
-}
-
-// Extract 1/11 GST from a GST-inclusive price, or add 10% to a GST-exclusive quote.
-function extractGst(amount, mode = 'inc') {
-  const a = clampNumber(amount, 0, 10000000, 0);
-  const m = mode === 'ex' ? 'ex' : 'inc';
-  if (m === 'ex') {
-    const exGst = a;
-    const gst = a * GST_RATE;
-    const incGst = exGst + gst;
-    return { incGst, exGst, gst, mode: m };
+  const PRESETS = Object.freeze({
+  "standardBas": {
+    "gstStatus": "registered",
+    "businessType": "general",
+    "annualTurnoverAud": "90000.00",
+    "gstInclusiveSalesAud": "22000.00",
+    "gstInclusivePurchasesAud": "5500.00",
+    "paygMode": "auto",
+    "customPaygRatePct": "15.00",
+    "invoiceMode": "inc",
+    "invoiceAmountAud": "11000.00"
+  },
+  "belowThreshold": {
+    "gstStatus": "unregistered",
+    "businessType": "general",
+    "annualTurnoverAud": "60000.00",
+    "gstInclusiveSalesAud": "15000.00",
+    "gstInclusivePurchasesAud": "3000.00",
+    "paygMode": "auto",
+    "customPaygRatePct": "15.00",
+    "invoiceMode": "ex",
+    "invoiceAmountAud": "10000.00"
+  },
+  "rideshareBas": {
+    "gstStatus": "registered",
+    "businessType": "rideshare",
+    "annualTurnoverAud": "44000.00",
+    "gstInclusiveSalesAud": "11000.00",
+    "gstInclusivePurchasesAud": "2200.00",
+    "paygMode": "auto",
+    "customPaygRatePct": "12.00",
+    "invoiceMode": "inc",
+    "invoiceAmountAud": "110.00"
+  },
+  "gstRefundQuarter": {
+    "gstStatus": "registered",
+    "businessType": "general",
+    "annualTurnoverAud": "80000.00",
+    "gstInclusiveSalesAud": "11000.00",
+    "gstInclusivePurchasesAud": "33000.00",
+    "paygMode": "custom",
+    "customPaygRatePct": "0.00",
+    "invoiceMode": "inc",
+    "invoiceAmountAud": "5500.00"
   }
-  const incGst = a;
-  const gst = a / 11;
-  const exGst = a - gst;
-  return { incGst, exGst, gst, mode: m };
-}
+});
 
-// FY2025-26 Australian resident individual income tax (Stage 3 rates) + LITO + 2% Medicare levy.
-function computeAnnualIncomeTaxAU(annualTaxable) {
-  const income = Math.max(0, Number(annualTaxable) || 0);
-  let rawTax = 0;
-  if (income <= 18200) {
-    rawTax = 0;
-  } else if (income <= 45000) {
-    rawTax = (income - 18200) * 0.16;
-  } else if (income <= 135000) {
-    rawTax = 4288 + (income - 45000) * 0.30;
-  } else if (income <= 190000) {
-    rawTax = 31288 + (income - 135000) * 0.37;
-  } else {
-    rawTax = 51638 + (income - 190000) * 0.45;
+  const DEFAULT_EVAL_DATE = '2026-06-01';
+
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
 
-  let lito = 0;
-  if (income <= 37500) {
-    lito = 700;
-  } else if (income <= 45000) {
-    lito = Math.max(0, 700 - (income - 37500) * 0.05);
-  } else if (income <= 66667) {
-    lito = Math.max(0, 325 - (income - 45000) * 0.015);
-  }
-  const incomeTax = Math.max(0, rawTax - lito);
-
-  // Standard 2% Medicare levy with single low-income shade-in ($27,222 - $34,027).
-  let medicareLevy = 0;
-  if (income > 27222) {
-    if (income <= 34027) {
-      medicareLevy = Math.min(income * 0.02, (income - 27222) * 0.10);
-    } else {
-      medicareLevy = income * 0.02;
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
     }
+    return v;
   }
 
-  const totalTax = incomeTax + medicareLevy;
-  const effectiveRate = income > 0 ? (totalTax / income) * 100 : 0;
-  return {
-    taxableIncome: income,
-    incomeTax,
-    lito,
-    medicareLevy,
-    totalTax,
-    effectiveRate
-  };
-}
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-function computeBasPrep(input = {}) {
-  const cfg = normalizeConfig(input);
-  const qInfo = QUARTERS[cfg.quarter];
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-  // When GST-registered, sales & expenses entered are GST-inclusive (extract 1/11).
-  // When not registered, GST is not charged or claimed (1A = 0, 1B = 0).
-  const label1A = cfg.gstRegistered ? cfg.qSales / 11 : 0;
-  const label1B = cfg.gstRegistered ? cfg.qExpenses / 11 : 0;
-  const netGst = label1A - label1B;
-
-  const salesExGst = cfg.qSales - label1A;
-  const expensesExGst = cfg.qExpenses - label1B;
-  const quarterlyNetProfit = salesExGst - expensesExGst;
-
-  // ATO defines the $75,000 GST registration threshold using GST turnover (ex-GST business income).
-  const annualisedTurnover = salesExGst * 4;
-  const thresholdHeadroom = GST_THRESHOLD - annualisedTurnover;
-  const thresholdPct = (annualisedTurnover / GST_THRESHOLD) * 100;
-  let thresholdStatus = 'safe';
-  if (annualisedTurnover >= GST_THRESHOLD) thresholdStatus = 'over';
-  else if (annualisedTurnover >= GST_NEAR_THRESHOLD) thresholdStatus = 'near';
-
-  const annualProfit = Math.max(0, quarterlyNetProfit * 4);
-  const annualTaxInfo = computeAnnualIncomeTaxAU(annualProfit);
-  let paygReserve = 0;
-  let effectivePaygRate = 0;
-  if (cfg.paygMode === 'auto') {
-    paygReserve = annualTaxInfo.totalTax / 4;
-    effectivePaygRate = salesExGst > 0 ? (paygReserve / salesExGst) * 100 : 0;
-  } else {
-    effectivePaygRate = cfg.paygRate;
-    paygReserve = salesExGst * (cfg.paygRate / 100);
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
   }
 
-  const netBasAndPayg = netGst + paygReserve;
-  const totalSetAside = Math.max(0, netBasAndPayg);
-  const netRefund = Math.max(0, -netBasAndPayg);
-  const netKeep = quarterlyNetProfit - paygReserve;
-  const invoice = extractGst(cfg.invoiceAmount, cfg.invoiceMode);
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-  return {
-    config: cfg,
-    quarterInfo: qInfo,
-    g1Sales: cfg.qSales,
-    label1A,
-    label1B,
-    netGst,
-    salesExGst,
-    expensesExGst,
-    quarterlyNetProfit,
-    annualisedTurnover,
-    thresholdHeadroom,
-    thresholdPct,
-    thresholdStatus,
-    paygReserve,
-    effectivePaygRate,
-    annualTaxInfo,
-    netBasAndPayg,
-    totalSetAside,
-    netRefund,
-    netKeep,
-    invoice
-  };
-}
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    GST_THRESHOLD,
-    GST_NEAR_THRESHOLD,
-    QUARTERS,
-    normalizeConfig,
-    extractGst,
-    computeAnnualIncomeTaxAU,
-    computeBasPrep
-  };
-}
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeAuAbnBas: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

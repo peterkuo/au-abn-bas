@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { preparePreview } from './prepare-preview.mjs';
 
 const types = {
@@ -46,10 +46,10 @@ function parseArgs(argv) {
   return { port, host };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log('Preview', preparePreview());
   const { port, host } = parseArgs(process.argv.slice(2));
-  createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     const file = path === '/' ? 'index.html' : path.slice(1);
     if (isAllowedPreviewFile(file)) {
@@ -61,5 +61,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       } catch { /* Report missing assets below. */ }
     }
     res.writeHead(404).end();
-  }).listen(port, host, () => console.log('http://' + host + ':' + port));
+  });
+  server.listen(port, host, () => console.log('http://' + host + ':' + server.address().port));
 }

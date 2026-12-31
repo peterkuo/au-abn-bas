@@ -1,0 +1,241 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "75,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "2000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "22000.00",
+        2200000
+      ],
+      [
+        "75000.00",
+        7500000
+      ],
+      [
+        "1234.56",
+        123456
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "22000.123",
+        null
+      ]
+    ],
+    "basis": "AU-ABN-AUD: Strict non-negative AUD parser (0.00..20000000.00, 2dp cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "annualTurnoverField": {
+      "field": "annualTurnoverAud",
+      "outputId": "thresholdHeadroomAud",
+      "evaluationDate": "2026-09-01",
+      "valid": [
+        "75000.00",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "20000000.01",
+          null
+        ],
+        [
+          "75,000.00",
+          null
+        ],
+        [
+          "75000.123",
+          null
+        ]
+      ],
+      "basis": "Annual GST turnover in AUD (0.00..20000000.00, ungrouped, <=2dp)"
+    },
+    "salesField": {
+      "field": "gstInclusiveSalesAud",
+      "outputId": "gstCollectedAud",
+      "evaluationDate": "2026-09-01",
+      "valid": [
+        "22000.00",
+        200000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "22,000.00",
+          null
+        ],
+        [
+          "22000.999",
+          null
+        ]
+      ],
+      "basis": "Quarterly GST-inclusive taxable sales in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "purchasesField": {
+      "field": "gstInclusivePurchasesAud",
+      "outputId": "gstCreditsAud",
+      "evaluationDate": "2026-09-01",
+      "valid": [
+        "5500.00",
+        50000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "5,500.00",
+          null
+        ],
+        [
+          "5500.001",
+          null
+        ]
+      ],
+      "basis": "Quarterly GST-inclusive creditable purchases in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "customPaygField": {
+      "field": "customPaygRatePct",
+      "outputId": "paygReserveAud",
+      "evaluationDate": "2026-09-01",
+      "valid": [
+        "15.00",
+        240500
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "50.01",
+          null
+        ],
+        [
+          "15.123",
+          null
+        ]
+      ],
+      "basis": "Custom PAYG instalment rate percentage (0.00..50.00, <=2dp)"
+    },
+    "invoiceField": {
+      "field": "invoiceAmountAud",
+      "outputId": "invoiceGstAud",
+      "evaluationDate": "2026-09-01",
+      "valid": [
+        "11000.00",
+        100000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "11,000.00",
+          null
+        ],
+        [
+          "11000.123",
+          null
+        ]
+      ],
+      "basis": "Quick GST extractor invoice amount in AUD (0.00..10000000.00, ungrouped, <=2dp)"
+    }
+  },
+  "boundaries": {
+    "gst75kCliff": {
+      "field": "annualTurnoverAud",
+      "outputId": "gstRequired",
+      "evaluationDate": "2026-09-01",
+      "before": [
+        "74999.99",
+        false
+      ],
+      "at": [
+        "75000.00",
+        true
+      ],
+      "after": [
+        "75000.01",
+        true
+      ],
+      "basis": "ATO general business A$75,000 mandatory GST registration cliff: <$75,000 optional; >=$75,000 mandatory"
+    },
+    "gstRefundCliff": {
+      "field": "gstInclusivePurchasesAud",
+      "outputId": "netGstPayableAud",
+      "evaluationDate": "2026-09-01",
+      "before": [
+        "21999.89",
+        1
+      ],
+      "at": [
+        "22000.00",
+        0
+      ],
+      "after": [
+        "22000.11",
+        -1
+      ],
+      "basis": "BAS Net GST (1A - 1B) cliff at equal sales/purchases ($22,000): transitions from +$0.01 payable to $0.00 to -$0.01 refund"
+    }
+  }
+}

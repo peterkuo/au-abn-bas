@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AU-ABN-AUD: Strict non-negative AUD parser (0.00..20000000.00, 2dp cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "annualTurnoverField": {
+      "kind": "field",
+      "basis": "Annual GST turnover in AUD (0.00..20000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "salesField": {
+      "kind": "field",
+      "basis": "Quarterly GST-inclusive taxable sales in AUD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "purchasesField": {
+      "kind": "field",
+      "basis": "Quarterly GST-inclusive creditable purchases in AUD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "customPaygField": {
+      "kind": "field",
+      "basis": "Custom PAYG instalment rate percentage (0.00..50.00, <=2dp)",
+      "regional": true
+    },
+    "invoiceField": {
+      "kind": "field",
+      "basis": "Quick GST extractor invoice amount in AUD (0.00..10000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "gst75kCliff": {
+      "kind": "boundary",
+      "basis": "ATO general business A$75,000 mandatory GST registration cliff: <$75,000 optional; >=$75,000 mandatory",
+      "regional": true
+    },
+    "gstRefundCliff": {
+      "kind": "boundary",
+      "basis": "BAS Net GST (1A - 1B) cliff at equal sales/purchases ($22,000): transitions from +$0.01 payable to $0.00 to -$0.01 refund",
+      "regional": true
+    }
+  }
+}
